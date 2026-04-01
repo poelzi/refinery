@@ -33,4 +33,4 @@ pub use mysql_async;
 pub use tiberius;
 
 #[cfg(feature = "turso")]
-pub use libsql;
+pub use turso;

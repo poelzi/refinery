@@ -2,15 +2,15 @@ use crate::traits::r#async::{AsyncMigrate, AsyncQuery, AsyncTransaction};
 use crate::util::SchemaVersion;
 use crate::Migration;
 use async_trait::async_trait;
-use libsql::{Connection, Error as TursoError, Transaction as TursoTransaction};
+use turso::{Connection, Error as TursoError};
 use time::format_description::well_known::Rfc3339;
 use time::OffsetDateTime;
 
 async fn query_applied_migrations(
-    transaction: &TursoTransaction,
+    conn: &Connection,
     query: &str,
 ) -> Result<Vec<Migration>, TursoError> {
-    let mut rows = transaction.query(query, ()).await?;
+    let mut rows = conn.query(query, ()).await?;
     let mut applied = Vec::new();
     while let Some(row) = rows.next().await? {
         let version: SchemaVersion = row.get(0)?;
@@ -57,9 +57,7 @@ impl AsyncQuery<Vec<Migration>> for Connection {
         &mut self,
         query: &str,
     ) -> Result<Vec<Migration>, <Self as AsyncTransaction>::Error> {
-        let transaction = self.transaction().await?;
-        let applied = query_applied_migrations(&transaction, query).await?;
-        transaction.commit().await?;
+        let applied = query_applied_migrations(self, query).await?;
         Ok(applied)
     }
 }

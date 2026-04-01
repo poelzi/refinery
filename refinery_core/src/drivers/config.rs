@@ -255,7 +255,7 @@ macro_rules! with_connection_async {
                 cfg_if::cfg_if! {
                     if #[cfg(feature = "turso")] {
                         let path = $config.db_path().map(|p| p.to_path_buf()).unwrap_or_default();
-                        let db = libsql::Builder::new_local(path)
+                        let db = turso::Builder::new_local(&path.to_string_lossy())
                             .build()
                             .await
                             .migration_err("could not connect to database", None)?;
