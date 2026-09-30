@@ -11,7 +11,7 @@ mod turso {
         error::Kind,
         AsyncMigrate, Migration, Runner, Target,
     };
-    use refinery_core::libsql::{Builder, Connection};
+    use refinery_core::turso::{Builder, Connection};
     use std::fs;
     use std::panic::AssertUnwindSafe;
     use std::path::{Path, PathBuf};
@@ -90,7 +90,7 @@ mod turso {
     }
 
     async fn open_connection(path: &Path) -> Connection {
-        let db = Builder::new_local(path).build().await.unwrap();
+        let db = Builder::new_local(path.to_str().expect("utf-8 test path")).build().await.unwrap();
         db.connect().unwrap()
     }
 
